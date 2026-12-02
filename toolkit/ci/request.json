@@ -19,26 +19,6 @@
       "source_url": "",
       "opus_format": "portrait",
       "heavy": false
-    },
-    {
-      "engine": "opus",
-      "quality": "draft",
-      "target": "stamp-slam",
-      "props": {"lines": ["MERHABA", "2026"], "keyword": "İĞÜŞ"},
-      "extra": "",
-      "source_url": "",
-      "opus_format": "portrait",
-      "heavy": false
-    },
-    {
-      "engine": "transcribe",
-      "quality": "draft",
-      "target": "media/source",
-      "props": {},
-      "extra": "",
-      "source_url": "https://github.com/kajisho5/ffmpeg-skill/raw/main/demos/footage/ai_talk_en.mp4",
-      "opus_format": "portrait",
-      "heavy": false
     }
   ]
 }
