@@ -1,0 +1,14 @@
+engine=hyperframes kalite=draft hedef=videos/hello
+
+  Hyperframes collects usage data to improve the tool, anonymous until you sign in.
+  File paths and composition content are never collected.
+  If you sign in to HeyGen, your account (email and username) is linked to your usage.
+
+  Disable anytime: hyperframes telemetry disable
+
+[INFO] [Compiler] Fetched 8 font face(s) for "Open Sans" from Google Fonts (cached to /home/runner/.cache/hyperframes/fonts/open-sans)
+[INFO] [Compiler] font_resolution mode=open families=1 resolved=1 unresolved_required=0 unresolved_optional=0 bundled_faces_only=0 css_lookups=1 css_cache_hit=0 css_failed=0 files=8 files_cache_hit=6 files_fetched=2 files_failed=0 files_errored=0
+[INFO] [Compiler] Injected deterministic @font-face rules for 1 requested font families
+[hyperframes] browserGpuMode probe → software (WebGL unavailable)
+RENDER_OUT=/home/runner/work/ArenaPlus/ArenaPlus/renders/hello-draft.mp4
+-rw-r--r-- 1 runner runner 34541 Dec  2 14:03 /home/runner/work/ArenaPlus/ArenaPlus/renders/hello-draft.mp4
