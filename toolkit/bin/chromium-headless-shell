@@ -1,0 +1,16 @@
+#!/bin/bash
+# Chromium 158 headless_shell (@sparticuz/chromium) + NSS kütüphaneleri.
+# Remotion, HyperFrames, Puppeteer ve Playwright bunu kullanır (Chrome indirmek bu sandbox'ta engelli).
+# Google Fonts istekleri yerel aynaya (toolkit/gfonts-mirror.mjs) yönlenir; GFONTS_MIRROR=0 kapatır.
+DIR=/home/user/video-tools/chromium
+export LD_LIBRARY_PATH="$DIR/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+EXTRA=()
+if [ "${GFONTS_MIRROR:-1}" != 0 ]; then
+  P="${GFONTS_PORT:-47443}"
+  if ! (exec 3<>"/dev/tcp/127.0.0.1/$P") 2>/dev/null; then
+    setsid nohup node /home/user/ArenaPlus/toolkit/gfonts-mirror.mjs serve >>/tmp/gfonts-mirror.log 2>&1 < /dev/null &
+    for _ in $(seq 1 25); do (exec 3<>"/dev/tcp/127.0.0.1/$P") 2>/dev/null && break; sleep 0.2; done
+  fi
+  EXTRA=(--host-resolver-rules="MAP fonts.gstatic.com 127.0.0.1:$P, MAP fonts.googleapis.com 127.0.0.1:$P" --ignore-certificate-errors)
+fi
+exec "$DIR/chromium" "${EXTRA[@]}" "$@"
