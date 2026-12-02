@@ -1,0 +1,9 @@
+{
+  "name": "hello-hyperframes",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "check": "hyperframes check",
+    "render": "hyperframes render"
+  }
+}

@@ -8,6 +8,24 @@
       "extra": "",
       "source_url": "",
       "opus_format": "portrait"
+    },
+    {
+      "engine": "hyperframes",
+      "quality": "draft",
+      "target": "videos/hello",
+      "props": {},
+      "extra": "",
+      "source_url": "",
+      "opus_format": "portrait"
+    },
+    {
+      "engine": "opus",
+      "quality": "draft",
+      "target": "stamp-slam",
+      "props": {"lines": ["MERHABA", "2026"], "keyword": "İĞÜŞ"},
+      "extra": "",
+      "source_url": "",
+      "opus_format": "portrait"
     }
   ]
 }

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --ground: #0b1020; --ink: #f5f7ff; --accent: #6ee7ff; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+      #root {
+        width: 1920px; height: 1080px; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 24px;
+        font-family: 'Open Sans', system-ui, sans-serif; color: var(--ink);
+      }
+      h1 { font-size: 96px; font-weight: 800; letter-spacing: -0.03em; }
+      p { font-size: 36px; opacity: 0.75; }
+      .bar { width: 420px; height: 8px; border-radius: 999px; background: #ffffff22; overflow: hidden; }
+      .bar > i { display: block; width: 100%; height: 100%; background: var(--accent); transform-origin: left center; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="3" data-width="1920" data-height="1080">
+      <h1 id="title" class="clip" data-start="0" data-duration="3" data-track-index="0">Merhaba</h1>
+      <p id="sub" class="clip" data-start="0" data-duration="3" data-track-index="1">GitHub Actions render hattı</p>
+      <div class="bar" id="bar" class="clip" data-start="0" data-duration="3" data-track-index="2"><i></i></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#title", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0);
+      tl.fromTo("#sub", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.3);
+      tl.fromTo("#bar i", { scaleX: 0 }, { scaleX: 1, duration: 2.2, ease: "none" }, 0.2);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
