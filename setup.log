@@ -1,0 +1,69 @@
+
+== apt: ffmpeg, jq, yazı tipleri
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers
+
+== node sürümü
+v22.23.5
+
+== python sürümü
+Python 3.11.18
+
+== npm: remotion projesi
+
+added 339 packages in 8s
+
+== npm: hyperframes + ffmpeg-skill + playwright
+
+== chrome-headless-shell aranıyor
+headless-shell bulunamadı (aşağıdaki mesaja bak)
+
+== remotion browser ensure
+Downloading from: https://remotion.media/chromium-headless-shell-linux-x64-158.0.8127.2.zip?clear
+[90mDownloading Chrome Headless Shell https://www.remotion.dev/chrome-headless-shell[39m
+Getting Headless Shell - 9.5 Mb/102.5 Mb
+Getting Headless Shell - 19.1 Mb/102.5 Mb
+Getting Headless Shell - 28.6 Mb/102.5 Mb
+Getting Headless Shell - 38.2 Mb/102.5 Mb
+Getting Headless Shell - 47.7 Mb/102.5 Mb
+Getting Headless Shell - 57.3 Mb/102.5 Mb
+Getting Headless Shell - 66.8 Mb/102.5 Mb
+Getting Headless Shell - 76.4 Mb/102.5 Mb
+Getting Headless Shell - 85.9 Mb/102.5 Mb
+Getting Headless Shell - 95.5 Mb/102.5 Mb
+Got Headless Shell
+Has browser at /home/runner/work/ArenaPlus/ArenaPlus/remotion/node_modules/.remotion/chrome-headless-shell/158.0.8127.2-remotion-v3/linux64/chrome-headless-shell-linux64/chrome-headless-shell
+
+== playwright chromium
+
+
+== opus-motion-library klon
+
+
+== npm: opus bağımlılıkları
+
+added 401 packages in 9s
+
+== skill klonları
+npm warn deprecated source-map@0.8.0-beta.0: The work that was done in this beta branch won't be included in future versions
+
+added 198 packages in 3s
+
+== pip: temel python paketleri
+ok faster_whisper, yt_dlp, cv2
+
+== whisper modeli (small)
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 527.46it/s]
+ok /home/runner/.cache/whisper-models/small

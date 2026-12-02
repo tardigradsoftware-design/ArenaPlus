@@ -1,0 +1,19 @@
+engine=opus kalite=draft hedef=stamp-slam
+bundling… ok
+Downloading Chrome Headless Shell https://www.remotion.dev/chrome-headless-shell
+Customize this behavior by adding a onBrowserDownload function to openBrowser().
+Downloading from: https://remotion.media/chromium-headless-shell-linux-x64-149.0.7790.0.zip?clear
+Downloading Chrome Headless Shell - 9.5 Mb/91.9 Mb
+Downloading Chrome Headless Shell - 19.1 Mb/91.9 Mb
+Downloading Chrome Headless Shell - 28.6 Mb/91.9 Mb
+Downloading Chrome Headless Shell - 38.2 Mb/91.9 Mb
+Downloading Chrome Headless Shell - 47.7 Mb/91.9 Mb
+Downloading Chrome Headless Shell - 57.3 Mb/91.9 Mb
+Downloading Chrome Headless Shell - 66.8 Mb/91.9 Mb
+Downloading Chrome Headless Shell - 76.4 Mb/91.9 Mb
+Downloading Chrome Headless Shell - 85.9 Mb/91.9 Mb
+Downloading Chrome Headless Shell - 91.9 Mb/91.9 Mb
+  Motion 0%     Motion 5%     Motion 10%     Motion 15%     Motion 20%     Motion 25%     Motion 30%     Motion 35%     Motion 41%     Motion 45%     Motion 50%     Motion 55%     Motion 61%     Motion 65%     Motion 70%     Motion 75%     Motion 80%     Motion 86%     Motion 92%     Motion 100%   
+  -> ../../renders/stamp-slam-draft.mp4
+RENDER_OUT=/home/runner/work/ArenaPlus/ArenaPlus/renders/stamp-slam-draft.mp4
+-rw-r--r-- 1 runner runner 1683761 Dec  2 13:56 /home/runner/work/ArenaPlus/ArenaPlus/renders/stamp-slam-draft.mp4
