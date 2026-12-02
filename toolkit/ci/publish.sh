@@ -30,14 +30,14 @@ for f in "$OUT"/*.mp4 "$OUT"/*.webm "$OUT"/*.mov; do
   ffmpeg -v error -y -i "$f" -vf "select='not(mod(n\,100))',scale=320:-2,tile=4x2" -frames:v 1 "$OUT/_preview/$stem.jpg" 2>/dev/null || true
 done
 
-echo "== branch'e yazılıyor: $BR"
 STAGE="$OUT/_publish"
 rm -rf "$STAGE"; mkdir -p "$STAGE"
 cp -r "$OUT/_preview/." "$STAGE/" 2>/dev/null || true
 for j in "$OUT"/*.json; do [ -f "$j" ] && cp "$j" "$STAGE/" 2>/dev/null; done
 cp "$WS/render.log" "$STAGE/render.log" 2>/dev/null || true
-cp "$WS/publish.log" "$STAGE/publish.log" 2>/dev/null || true
 cp "$WS/setup.log" "$STAGE/setup.log" 2>/dev/null || true
+cp "$WS/publish.log" "$STAGE/publish.log" 2>/dev/null || true
+echo "== branch'e yazılıyor: $BR"
 
 # Ayrı branch'e push: paralel işler birbiriyle çakışmaz.
 rm -rf "$WS/.publish-wt"
@@ -62,12 +62,21 @@ if [ "$QUALITY" = "final" ]; then
   TAG="renders/$SLUG"
   MP4=$(ls "$OUT"/*.mp4 2>/dev/null | head -1 || true)
   if [ -n "$MP4" ]; then
-    if gh release create "$TAG" "$MP4" --title "$ENGINE · $TARGET" --notes "Otomatik render: $ENGINE / $QUALITY / $TARGET" --clobber 2>&1; then
+    if gh release create "$TAG" "$MP4" --repo "$GITHUB_REPOSITORY" --title "$ENGINE · $TARGET" \
+         --notes "Otomatik render: $ENGINE / $QUALITY / $TARGET" --clobber 2>&1; then
       echo "release oluşturuldu: $TAG"
-    elif gh release upload "$TAG" "$MP4" --clobber 2>&1; then
+    elif gh release upload "$TAG" "$MP4" --repo "$GITHUB_REPOSITORY" --clobber 2>&1; then
       echo "release güncellendi: $TAG"
     else
       echo "::warning::release yüklemesi başarısız (token yetkisi olabilir)"
     fi
   fi
+fi
+
+# Release sonucunu da günlüğe yazıp branch'i güncelle
+cp "$WS/publish.log" "$STAGE/publish.log" 2>/dev/null || true
+if [ -n "$(git -C "$WS/.publish-wt" status --porcelain 2>/dev/null)" ]; then
+  git -C "$WS/.publish-wt" add -A >/dev/null 2>&1 || true
+  git -C "$WS/.publish-wt" -c user.name=arena-ci -c user.email=arena-ci@users.noreply.github.com commit -q -m "render: $ENGINE/$QUALITY/$TARGET (günlük)" || true
+  git -C "$WS/.publish-wt" push -q -f origin "HEAD:refs/heads/$BR" || true
 fi
