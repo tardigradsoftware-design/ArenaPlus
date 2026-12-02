@@ -151,6 +151,18 @@ jobs:
         with:
           python-version: "3.11"
 
+      - id: slug
+        env:
+          ENGINE: ${{ matrix.engine }}
+          QUALITY: ${{ matrix.quality }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          python3 - <<'PY2' >> "$GITHUB_OUTPUT"
+          import os, re
+          raw = f"{os.environ['ENGINE']}-{os.environ['QUALITY']}-{os.environ['TARGET']}"
+          print('slug=' + (re.sub(r'[^A-Za-z0-9._-]+', '-', raw)[:70] or 'render'))
+          PY2
+
       - name: Ortamı hazırla
         run: bash toolkit/ci/setup-runner.sh --whisper small --with-opus true 2>&1 | tee setup.log
 
@@ -211,7 +223,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: video-${{ matrix.engine }}-${{ matrix.quality }}-${{ matrix.target }}-${{ github.run_id }}
+          name: video-${{ steps.slug.outputs.slug }}-${{ github.run_id }}
           path: renders/
           if-no-files-found: ignore
           retention-days: 14
