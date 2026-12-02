@@ -29,3 +29,32 @@ Kural: video işlerinde bu araçların `SKILL.md` akışları ve script'leri kul
 - YouTube, Mixkit (ghost-editor müzik/SFX kütüphanesi), Hugging Face, demucs/SAM2/RVM ağırlıkları indirilemez → dosyaları kullanıcı verir (yükleme / Google Drive).
 - GPU yok, 2 çekirdek, 3.8 GB RAM: Whisper `small`, render'larda düşük eşzamanlılık.
 - API anahtarı isteyenler (opsiyonel): ghost-editor `GEMINI_API_KEY` (B-roll kontrolü), ElevenLabs, Pexels/Pixabay/Freesound.
+
+
+## GitHub Actions'ta render (asıl üretim ortamı)
+Bu sandbox'ta GPU yok ve 2 çekirdek var; **render'lar GitHub çalıştırıcısında** yapılır.
+
+| Ne | Nerede |
+|-----|--------|
+| Workflow | `.github/workflows/video-render.yml` (push + `workflow_dispatch`) |
+| İstek dosyası | `toolkit/ci/request.json` → `jobs: [{engine, quality, target, props, source_url}]` |
+| Motorlar | `remotion`, `hyperframes`, `opus`, `shorts`, `transcribe` |
+| Kalite | `draft` (onay öncesi) · `final` (teslim) |
+| Kurulum | `toolkit/ci/setup-runner.sh` (ffmpeg, chrome-headless-shell, opus, whisper) |
+| Render | `toolkit/ci/render.sh` (kalite profilleri) |
+| Yayın | `toolkit/ci/publish.sh` → her iş `renders/<slug>` branch'ine; final → GitHub Release |
+
+### Kalite profilleri (hız için)
+| | draft | final |
+|---|---|---|
+| Remotion | `--scale 0.25 --crf 32 --jpeg-quality 40` (480x270) | `--scale 1 --crf 18 --jpeg-quality 95` |
+| HyperFrames | `--quality draft --fps 15 --crf 32` | `--quality delivery --fps 30 --crf 18` |
+| Opus | `--size 540x960 --fps 12` | `--fps 30` tam boy |
+
+**Kural:** push ile tetiklenen render'lar her zaman `draft` üretir. `final` yalnızca
+`workflow_dispatch` (elle onay) ile çalışır. Taslaklar `renders/<slug>` branch'indeki
+contact-sheet JPG olarak gelir; onaydan sonra final render + Release yapılır.
+
+### Kaynak medya
+`source_url` ile indirilir (curl). YouTube bu sandbox'tan engelli; dosyaları
+Google Drive / Notion üzerinden ya da doğrudan URL ile ver.

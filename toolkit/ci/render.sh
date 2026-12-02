@@ -63,6 +63,13 @@ case "$ENGINE" in
     python3 "$TOOLS/src/claude-shorts/scripts/transcribe.py" "$SRC" --output "$RENDER_OUT" \
       --model "${GHF_WHISPER_ROOT:-$HOME/.cache/whisper-models}/small"
     ;;
+  download)
+    # yt-dlp: CI'da YouTube erişilebilir (sandbox'ta engelli)
+    URL="${1:?url gerekli}"
+    mkdir -p "$OUT_DIR/media"
+    RENDER_OUT="$OUT_DIR/media/source.mp4"
+    yt-dlp --no-playlist -f "bv*+ba/b" --merge-output-format mp4 -o "$RENDER_OUT" "$URL"
+    ;;
   ffmpeg)
     # Genel ffmpeg-skill çıktısı: script stdout'u RENDER_OUT olarak raporlanır
     bash "$TARGET" "$@"

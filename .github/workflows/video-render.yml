@@ -110,6 +110,7 @@ jobs:
               j.setdefault('opus_format', 'portrait')
               if not isinstance(j['props'], str):
                   j['props'] = json.dumps(j['props'])
+              j.setdefault('heavy', False)
           print(json.dumps({'include': jobs}))
           PY
           cat /tmp/matrix.json
@@ -134,6 +135,7 @@ jobs:
     env:
       CI_TOOLS: ${{ github.workspace }}/.ci-tools
       OPUS_FORMAT: ${{ matrix.opus_format }}
+      HEAVY: ${{ matrix.heavy || 'false' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -173,7 +175,7 @@ jobs:
       - name: Ortamı hazırla
         run: |
           set -o pipefail
-          bash toolkit/ci/setup-runner.sh --whisper small --with-opus true 2>&1 | tee setup.log
+          bash toolkit/ci/setup-runner.sh --whisper small --with-opus true --heavy "$HEAVY" 2>&1 | tee setup.log
 
       - name: Ortam özeti
         if: always()
