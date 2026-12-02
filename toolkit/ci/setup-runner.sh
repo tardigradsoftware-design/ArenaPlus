@@ -122,7 +122,10 @@ fi
 step "skill klonları" skill_clones
 
 step "pip: temel python paketleri" pip_light
-[ "$HEAVY" = true ] && step "pip: torch (CPU) + demucs + rembg" pip_heavy
+if [ "$HEAVY" = true ]; then
+  step "pip: torch (CPU) + demucs + rembg" pip_heavy
+  step "ağır araçlar (SAM2, BiRefNet, whisper large-v3)" bash "$WS/toolkit/ci/setup-heavy.sh" --with-sam2 true --with-matte true
+fi
 [ "$WHISPER" != "none" ] && step "whisper modeli ($WHISPER)" whisper_model "$WHISPER"
 
 {
