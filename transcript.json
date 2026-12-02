@@ -1,0 +1,141 @@
+{
+  "language": "en",
+  "language_probability": 0.962,
+  "duration": 15.0,
+  "word_count": 12,
+  "model": "/home/runner/.cache/whisper-models/small",
+  "device": "cpu",
+  "compute_type": "int8",
+  "transcription_time_sec": 2.9,
+  "segments": [
+    {
+      "start": 0.38,
+      "end": 9.04,
+      "text": "Hey, hello there. Well, good morning. Hope you're having a good day.",
+      "words": [
+        {
+          "word": "Hey,",
+          "start": 0.38,
+          "end": 0.78
+        },
+        {
+          "word": "hello",
+          "start": 1.66,
+          "end": 1.98
+        },
+        {
+          "word": "there.",
+          "start": 1.98,
+          "end": 2.34
+        },
+        {
+          "word": "Well,",
+          "start": 4.04,
+          "end": 4.2
+        },
+        {
+          "word": "good",
+          "start": 5.02,
+          "end": 5.28
+        },
+        {
+          "word": "morning.",
+          "start": 5.28,
+          "end": 5.64
+        },
+        {
+          "word": "Hope",
+          "start": 7.5,
+          "end": 7.76
+        },
+        {
+          "word": "you're",
+          "start": 7.76,
+          "end": 8.04
+        },
+        {
+          "word": "having",
+          "start": 8.04,
+          "end": 8.28
+        },
+        {
+          "word": "a",
+          "start": 8.28,
+          "end": 8.52
+        },
+        {
+          "word": "good",
+          "start": 8.52,
+          "end": 8.7
+        },
+        {
+          "word": "day.",
+          "start": 8.7,
+          "end": 9.04
+        }
+      ]
+    }
+  ],
+  "captions": [
+    {
+      "text": " Hey,",
+      "startMs": 380,
+      "endMs": 780
+    },
+    {
+      "text": " hello",
+      "startMs": 1660,
+      "endMs": 1980
+    },
+    {
+      "text": " there.",
+      "startMs": 1980,
+      "endMs": 2340
+    },
+    {
+      "text": " Well,",
+      "startMs": 4040,
+      "endMs": 4200
+    },
+    {
+      "text": " good",
+      "startMs": 5020,
+      "endMs": 5280
+    },
+    {
+      "text": " morning.",
+      "startMs": 5280,
+      "endMs": 5640
+    },
+    {
+      "text": " Hope",
+      "startMs": 7500,
+      "endMs": 7760
+    },
+    {
+      "text": " you're",
+      "startMs": 7760,
+      "endMs": 8039
+    },
+    {
+      "text": " having",
+      "startMs": 8039,
+      "endMs": 8280
+    },
+    {
+      "text": " a",
+      "startMs": 8280,
+      "endMs": 8520
+    },
+    {
+      "text": " good",
+      "startMs": 8520,
+      "endMs": 8700
+    },
+    {
+      "text": " day.",
+      "startMs": 8700,
+      "endMs": 9040
+    }
+  ]
+}

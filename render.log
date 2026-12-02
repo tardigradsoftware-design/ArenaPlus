@@ -1,0 +1,17 @@
+engine=transcribe kalite=draft hedef=media/source
+[0;93m2026-12-02 13:59:58.317477547 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+{
+  "action": "transcribe",
+  "input": "media/source",
+  "output": "/home/runner/work/ArenaPlus/ArenaPlus/renders/transcript.json",
+  "language": "en",
+  "duration": 15.0,
+  "word_count": 12,
+  "segment_count": 1,
+  "caption_count": 12,
+  "model": "/home/runner/.cache/whisper-models/small",
+  "transcription_time_sec": 2.9,
+  "realtime_factor": 5.3
+}
+RENDER_OUT=/home/runner/work/ArenaPlus/ArenaPlus/renders/transcript.json
+-rw-r--r-- 1 runner runner 2519 Dec  2 14:00 /home/runner/work/ArenaPlus/ArenaPlus/renders/transcript.json
