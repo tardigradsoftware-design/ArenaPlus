@@ -30,6 +30,7 @@ echo "== branch'e yazılıyor: $BR"
 STAGE="$OUT/_publish"
 rm -rf "$STAGE"; mkdir -p "$STAGE"
 cp -r "$OUT/_preview/." "$STAGE/" 2>/dev/null || true
+for j in "$OUT"/*.json; do [ -f "$j" ] && cp "$j" "$STAGE/" 2>/dev/null; done
 cp "$WS/render.log" "$STAGE/render.log" 2>/dev/null || true
 cp "$WS/setup.log" "$STAGE/setup.log" 2>/dev/null || true
 
