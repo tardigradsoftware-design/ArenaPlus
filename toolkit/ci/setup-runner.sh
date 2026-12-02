@@ -44,9 +44,19 @@ apt_deps() {
 npm_remotion() { (cd "$WS/remotion" && npm ci --no-audit --no-fund); }
 npm_tools() { npm i --no-audit --no-fund --prefix "$TOOLS/node" hyperframes@0.10.8 ffmpeg-skill@4.39.0 playwright@1.65.2 >/dev/null; }
 chrome_shell() {
-  npx --yes @puppeteer/browsers install chrome-headless-shell@stable >/dev/null 2>&1 ||
-    npx --yes @puppeteer/browsers install chrome-headless-shell@latest >/dev/null 2>&1 || true
-  find "$HOME/.cache/puppeteer/chrome-headless-shell" -name chrome-headless-shell -type f 2>/dev/null | head -1
+  local found
+  for rev in stable latest 134.0.6948.141 131.0.6778.204; do
+    npx --yes @puppeteer/browsers install "chrome-headless-shell@$rev" >/dev/null 2>&1 || true
+    found=$(find "$HOME/.cache/puppeteer" -name chrome-headless-shell -type f 2>/dev/null | head -1 || true)
+    [ -n "$found" ] && { echo "$found"; return 0; }
+  done
+  # Playwright'ın chromium'u da headless shell olarak kullanılabilir
+  found=$(find "$HOME/.cache/ms-playwright" -name chrome-headless-shell -type f 2>/dev/null | head -1 || true)
+  [ -n "$found" ] && { echo "$found"; return 0; }
+  found=$(find "$HOME/.cache/ms-playwright" -name chrome -type f -perm -u+x 2>/dev/null | head -1 || true)
+  [ -n "$found" ] && { echo "$found"; return 0; }
+  echo "headless-shell bulunamadı (aşağıdaki mesaja bak)" >&2
+  return 0
 }
 remotion_browser() { (cd "$WS/remotion" && ./node_modules/.bin/remotion browser ensure); }
 playwright_chromium() { "$TOOLS/node/node_modules/.bin/playwright" install chromium >/dev/null 2>&1 || true; }
@@ -92,8 +102,7 @@ step "npm: remotion projesi" npm_remotion
 step "npm: hyperframes + ffmpeg-skill + playwright" npm_tools
 
 CHROME_SHELL=""
-step "chrome-headless-shell (puppeteer cache)" chrome_shell
-CHROME_SHELL=$(find "$HOME/.cache/puppeteer/chrome-headless-shell" -name chrome-headless-shell -type f 2>/dev/null | head -1 || true)
+CHROME_SHELL=$(chrome_shell || true)
 [ -n "$CHROME_SHELL" ] && echo "headless-shell: $CHROME_SHELL"
 
 step "remotion browser ensure" remotion_browser
@@ -101,6 +110,7 @@ step "playwright chromium" playwright_chromium
 
 if [ "$WITH_OPUS" = true ]; then
   step "opus-motion-library klon" opus_clone
+  [ -d "$TOOLS/opus-motion-library" ] || { echo "::error::opus klonu başarısız"; exit 1; }
   step "npm: opus bağımlılıkları" opus_npm
 fi
 

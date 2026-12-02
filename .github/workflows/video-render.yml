@@ -171,7 +171,9 @@ jobs:
           PY2
 
       - name: Ortamı hazırla
-        run: bash toolkit/ci/setup-runner.sh --whisper small --with-opus true 2>&1 | tee setup.log
+        run: |
+          set -o pipefail
+          bash toolkit/ci/setup-runner.sh --whisper small --with-opus true 2>&1 | tee setup.log
 
       - name: Ortam özeti
         if: always()
