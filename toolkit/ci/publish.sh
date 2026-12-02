@@ -1,16 +1,19 @@
 #!/usr/bin/env bash
-# Render çıktısını iki yere yazar:
-#  1) branch'e küçük önizleme (contact sheet JPG + künye) -> git fetch ile okunabilir
-#  2) final kalitede: GitHub Release'e MP4 (tarayıcıdan indirilebilir)
+# Render çıktısını yayınlar:
+#  1) her iş için ayrı branch: renders/<slug>  (önizleme JPG + künye + günlükler)
+#  2) final kalitede: GitHub Release'e MP4
 #   bash toolkit/ci/publish.sh <engine> <quality> <target>
 set -euo pipefail
 ENGINE="$1"; QUALITY="$2"; TARGET="$3"
 WS="${GITHUB_WORKSPACE:-$PWD}"
 OUT="$WS/renders"
-BRANCH="${GITHUB_REF_NAME:-${GITHUB_REF#refs/heads/}}"
 
 git config --global user.name "arena-ci" >/dev/null
 git config --global user.email "arena-ci@users.noreply.github.com" >/dev/null
+
+SLUG=$(printf '%s-%s-%s' "$ENGINE" "$QUALITY" "$TARGET" | tr -c 'A-Za-z0-9._-' '-' | cut -c1-70)
+[ -z "$SLUG" ] && SLUG=render
+BR="renders/$SLUG"
 
 echo "== önizleme hazırlanıyor"
 mkdir -p "$OUT/_preview"
@@ -23,24 +26,34 @@ for f in "$OUT"/*.mp4 "$OUT"/*.webm "$OUT"/*.mov; do
   ffmpeg -v error -y -i "$f" -vf "select='not(mod(n\,100))',scale=320:-2,tile=4x2" -frames:v 1 "$OUT/_preview/$stem.jpg" 2>/dev/null || true
 done
 
-echo "== branch'e önizleme yazılıyor: renders/preview/"
-STAMP="renders/preview/${ENGINE}-${QUALITY}-${TARGET}"
-mkdir -p "$STAMP"
-cp -r "$OUT/_preview/." "$STAMP/" 2>/dev/null || true
-cp "$OUT"/*.json "$STAMP/" 2>/dev/null || true
-cp "$WS/render.log" "$STAMP/render.log" 2>/dev/null || true
-cp "$WS/setup.log" "$STAMP/setup.log" 2>/dev/null || true
-git add -f "$STAMP" >/dev/null 2>&1 || true
+echo "== branch'e yazılıyor: $BR"
+STAGE="$OUT/_publish"
+rm -rf "$STAGE"; mkdir -p "$STAGE"
+cp -r "$OUT/_preview/." "$STAGE/" 2>/dev/null || true
+cp "$WS/render.log" "$STAGE/render.log" 2>/dev/null || true
+cp "$WS/setup.log" "$STAGE/setup.log" 2>/dev/null || true
+
+# Ayrı branch'e push: paralel işler birbiriyle çakışmaz.
+rm -rf "$WS/.publish-wt"
+git worktree add -q --detach "$WS/.publish-wt" HEAD 2>/dev/null || {
+  mkdir -p "$WS/.publish-wt"; git -C "$WS/.publish-wt" init -q;
+}
+cd "$WS/.publish-wt"
+git checkout -q --orphan "publish-$SLUG" 2>/dev/null || true
+git rm -rq --cached . >/dev/null 2>&1 || true
+find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} + 2>/dev/null || true
+cp -r "$STAGE/." . 2>/dev/null || true
+git add -A >/dev/null 2>&1 || true
 if git diff --cached --quiet; then
   echo "değişiklik yok"
 else
-  git commit -q -m "render önizleme: $ENGINE/$QUALITY/$TARGET" || true
-  git push -q origin "HEAD:$BRANCH" || echo "::warning::push başarısız"
+  git -c user.name=arena-ci -c user.email=arena-ci@users.noreply.github.com commit -q -m "render: $ENGINE/$QUALITY/$TARGET" || true
+  git push -q -f origin "HEAD:refs/heads/$BR" && echo "push ok: $BR" || echo "::warning::push başarısız ($BR)"
 fi
 
 if [ "$QUALITY" = "final" ]; then
   echo "== release'e yükleniyor"
-  TAG="renders/$ENGINE-$TARGET"
+  TAG="renders/$SLUG"
   MP4=$(ls "$OUT"/*.mp4 2>/dev/null | head -1 || true)
   if [ -n "$MP4" ]; then
     gh release create "$TAG" "$MP4" --title "$ENGINE · $TARGET" --notes "Otomatik render: $ENGINE / $QUALITY / $TARGET" --clobber || \
