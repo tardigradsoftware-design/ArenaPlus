@@ -61,7 +61,10 @@ chrome_shell() {
 remotion_browser() { (cd "$WS/remotion" && ./node_modules/.bin/remotion browser ensure); }
 playwright_chromium() { "$TOOLS/node/node_modules/.bin/playwright" install chromium >/dev/null 2>&1 || true; }
 opus_clone() {
-  [ -d "$TOOLS/opus-motion-library/.git" ] || git clone -q --depth 1 https://github.com/GovinduSasanka/opus-motion-library.git "$TOOLS/opus-motion-library"
+  if [ -d "$TOOLS/opus-motion-library/.git" ]; then return 0; fi
+  # Cache geri yüklemesi node_modules içeren boş bir dizin bırakabilir -> temizle
+  [ -d "$TOOLS/opus-motion-library" ] && rm -rf "$TOOLS/opus-motion-library"
+  git clone -q --depth 1 https://github.com/GovinduSasanka/opus-motion-library.git "$TOOLS/opus-motion-library"
 }
 opus_npm() { (cd "$TOOLS/opus-motion-library" && (npm ci --no-audit --no-fund || npm install --no-audit --no-fund)); }
 skill_clones() {
