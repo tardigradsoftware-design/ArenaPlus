@@ -83,8 +83,9 @@ pip_heavy() {
   python3 -c "import torch, demucs; print('ok torch', torch.__version__)"
 }
 whisper_model() {
+  local model="${1:?model gerekli}"
   python3 -m pip install -q --progress-bar off huggingface_hub
-  MODEL="$1" python3 - <<'PY'
+  MODEL="$model" python3 - <<'PY'
 import os
 from huggingface_hub import snapshot_download
 name = {"small": "Systran/faster-whisper-small", "base": "Systran/faster-whisper-base",
@@ -102,6 +103,7 @@ step "npm: remotion projesi" npm_remotion
 step "npm: hyperframes + ffmpeg-skill + playwright" npm_tools
 
 CHROME_SHELL=""
+echo "== chrome-headless-shell aranıyor"
 CHROME_SHELL=$(chrome_shell || true)
 [ -n "$CHROME_SHELL" ] && echo "headless-shell: $CHROME_SHELL"
 
@@ -118,7 +120,7 @@ step "skill klonları" skill_clones
 
 step "pip: temel python paketleri" pip_light
 [ "$HEAVY" = true ] && step "pip: torch (CPU) + demucs + rembg" pip_heavy
-[ "$WHISPER" != "none" ] && step "whisper modeli ($WHISPER)" whisper_model
+[ "$WHISPER" != "none" ] && step "whisper modeli ($WHISPER)" whisper_model "$WHISPER"
 
 {
   echo "CI_TOOLS=$TOOLS"
