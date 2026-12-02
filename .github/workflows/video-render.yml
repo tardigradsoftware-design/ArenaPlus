@@ -57,35 +57,68 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
+      has_jobs: ${{ steps.plan.outputs.has_jobs }}
     steps:
       - uses: actions/checkout@v4
       - id: plan
+        env:
+          DISPATCH: ${{ github.event_name == 'workflow_dispatch' }}
+          IN_ENGINE: ${{ inputs.engine }}
+          IN_QUALITY: ${{ inputs.quality }}
+          IN_TARGET: ${{ inputs.target }}
+          IN_PROPS: ${{ inputs.props }}
+          IN_EXTRA: ${{ inputs.extra }}
+          IN_SOURCE: ${{ inputs.source_url }}
+          IN_FORMAT: ${{ inputs.opus_format }}
         run: |
           set -euo pipefail
-          REQ=toolkit/ci/request.json
-          if [ -f "$REQ" ]; then cat "$REQ"; else echo '{"jobs":[]}'; fi > /tmp/req.json
-          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          python3 - <<'PY' > /tmp/matrix.json
           import json, os
-          req = json.load(open('/tmp/req.json'))
-          jobs = req.get('jobs') or []
-          if not jobs and req.get('engine'):
-              jobs = [{k: req.get(k) for k in ('engine','quality','target','props','extra','source_url','opus_format')}]
+          env = os.environ
+          jobs = []
+          if env.get('DISPATCH') == 'true' and env.get('IN_TARGET'):
+              jobs = [{
+                  'engine': env.get('IN_ENGINE') or 'remotion',
+                  'quality': env.get('IN_QUALITY') or 'draft',
+                  'target': env['IN_TARGET'],
+                  'props': env.get('IN_PROPS') or '{}',
+                  'extra': env.get('IN_EXTRA') or '',
+                  'source_url': env.get('IN_SOURCE') or '',
+                  'opus_format': env.get('IN_FORMAT') or 'portrait',
+              }]
+          else:
+              try:
+                  req = json.load(open('toolkit/ci/request.json'))
+              except Exception:
+                  req = {}
+              jobs = req.get('jobs') or []
+              if not jobs and req.get('engine'):
+                  jobs = [{k: req.get(k) for k in ('engine','quality','target','props','extra','source_url','opus_format')}]
           for j in jobs:
+              j.setdefault('engine', 'remotion')
               j.setdefault('quality', 'draft')
+              j.setdefault('target', '')
               j.setdefault('props', {})
               j.setdefault('extra', '')
               j.setdefault('source_url', '')
               j.setdefault('opus_format', 'portrait')
-          print('matrix=' + json.dumps({'include': jobs}))
+              if not isinstance(j['props'], str):
+                  j['props'] = json.dumps(j['props'])
+          print(json.dumps({'include': jobs}))
           PY
-      - run: |
-          echo "### Render istekleri" >> "$GITHUB_STEP_SUMMARY"
-          cat /tmp/req.json >> "$GITHUB_STEP_SUMMARY"
+          cat /tmp/matrix.json
+          if grep -q '"include": \[\]' /tmp/matrix.json; then
+            echo "has_jobs=false" >> "$GITHUB_OUTPUT"
+            echo "matrix={}" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_jobs=true" >> "$GITHUB_OUTPUT"
+            echo "matrix=$(cat /tmp/matrix.json)" >> "$GITHUB_OUTPUT"
+          fi
 
   render:
     name: ${{ matrix.engine }} ${{ matrix.quality }} ${{ matrix.target }}
     needs: plan
-    if: needs.plan.outputs.matrix != '{"include":[]}'
+    if: needs.plan.outputs.has_jobs == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
@@ -116,7 +149,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-          cache: pip
 
       - name: Ortamı hazırla
         run: bash toolkit/ci/setup-runner.sh --whisper small --with-opus true
@@ -131,14 +163,17 @@ jobs:
       - name: Render
         id: render
         env:
+          ENGINE: ${{ matrix.engine }}
+          QUALITY: ${{ matrix.quality }}
+          TARGET: ${{ matrix.target }}
           EXTRA: ${{ matrix.extra }}
           PROPS: ${{ matrix.props }}
         run: |
           set -euo pipefail
           ARGS=()
           [ -n "$EXTRA" ] && ARGS+=($EXTRA)
-          if [ "${{ matrix.engine }}" = "opus" ] && [ "$PROPS" != "{}" ]; then ARGS+=(--props "$PROPS"); fi
-          bash toolkit/ci/render.sh "${{ matrix.engine }}" "${{ matrix.quality }}" "${{ matrix.target }}" "${ARGS[@]}"
+          if [ "$ENGINE" = "opus" ] && [ "$PROPS" != "{}" ]; then ARGS+=(--props "$PROPS"); fi
+          bash toolkit/ci/render.sh "$ENGINE" "$QUALITY" "$TARGET" "${ARGS[@]}"
 
       - name: Özet
         if: always()

@@ -1,0 +1,12 @@
+faster-whisper
+openai-whisper
+yt-dlp[default]
+demucs
+soundfile
+rembg
+onnxruntime
+opencv-contrib-python-headless
+numpy
+pillow
+matplotlib
+google-genai
