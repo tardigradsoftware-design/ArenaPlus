@@ -11,6 +11,7 @@ OUT="$WS/renders"
 # gh CLI, Actions'ta GITHUB_TOKEN'ı okumaz; açıkça veriyoruz.
 export GH_TOKEN="${GITHUB_TOKEN:-${GH_TOKEN:-}}"
 export GITHUB_REPOSITORY="${GITHUB_REPOSITORY:-}"
+exec > >(tee -a "$WS/publish.log") 2>&1
 git config --global user.name "arena-ci" >/dev/null
 git config --global user.email "arena-ci@users.noreply.github.com" >/dev/null
 
@@ -35,6 +36,7 @@ rm -rf "$STAGE"; mkdir -p "$STAGE"
 cp -r "$OUT/_preview/." "$STAGE/" 2>/dev/null || true
 for j in "$OUT"/*.json; do [ -f "$j" ] && cp "$j" "$STAGE/" 2>/dev/null; done
 cp "$WS/render.log" "$STAGE/render.log" 2>/dev/null || true
+cp "$WS/publish.log" "$STAGE/publish.log" 2>/dev/null || true
 cp "$WS/setup.log" "$STAGE/setup.log" 2>/dev/null || true
 
 # Ayrı branch'e push: paralel işler birbiriyle çakışmaz.
