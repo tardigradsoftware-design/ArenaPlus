@@ -64,6 +64,7 @@ jobs:
       - id: plan
         env:
           DISPATCH: ${{ github.event_name == 'workflow_dispatch' }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
           IN_ENGINE: ${{ inputs.engine }}
           IN_QUALITY: ${{ inputs.quality }}
           IN_TARGET: ${{ inputs.target }}
@@ -96,8 +97,10 @@ jobs:
               if not jobs and req.get('engine'):
                   jobs = [{k: req.get(k) for k in ('engine','quality','target','props','extra','source_url','opus_format')}]
           # Push ile tetiklenen render'lar daima draft olur: teslim kalitesi
-          # yalnızca workflow_dispatch (elle onay) ile üretilebilir.
-          push_only = env.get('DISPATCH') != 'true'
+          # yalnızca workflow_dispatch (elle onay) ya da commit mesajındaki
+          # "render:final" işareti ile üretilebilir.
+          msg = (env.get('COMMIT_MSG') or '').lower()
+          push_only = env.get('DISPATCH') != 'true' and 'render:final' not in msg
           for j in jobs:
               j.setdefault('engine', 'remotion')
               j.setdefault('quality', 'draft')

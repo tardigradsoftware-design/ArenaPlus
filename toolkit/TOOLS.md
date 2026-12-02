@@ -51,8 +51,8 @@ Bu sandbox'ta GPU yok ve 2 çekirdek var; **render'lar GitHub çalıştırıcıs
 | HyperFrames | `--quality draft --fps 15 --crf 32` | `--quality delivery --fps 30 --crf 18` |
 | Opus | `--size 540x960 --fps 12` | `--fps 30` tam boy |
 
-**Kural:** push ile tetiklenen render'lar her zaman `draft` üretir. `final` yalnızca
-`workflow_dispatch` (elle onay) ile çalışır. Taslaklar `renders/<slug>` branch'indeki
+**Kural:** push ile tetiklenen render'lar her zaman `draft` üretir. `final` için ya
+`workflow_dispatch` (elle onay) kullanılır ya da commit mesajına `render:final` yazılır. Taslaklar `renders/<slug>` branch'indeki
 contact-sheet JPG olarak gelir; onaydan sonra final render + Release yapılır.
 
 ### Kaynak medya

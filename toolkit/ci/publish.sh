@@ -59,5 +59,6 @@ if [ "$QUALITY" = "final" ]; then
   if [ -n "$MP4" ]; then
     gh release create "$TAG" "$MP4" --title "$ENGINE · $TARGET" --notes "Otomatik render: $ENGINE / $QUALITY / $TARGET" --clobber || \
       gh release upload "$TAG" "$MP4" --clobber || echo "::warning::release yüklemesi başarısız"
+    echo "release: $TAG"
   fi
 fi
