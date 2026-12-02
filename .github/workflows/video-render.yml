@@ -1,9 +1,10 @@
 name: video-render
 
-# Tetikleme iki yoldan olur:
-#  1) push — istek dosyası (toolkit/ci/request.json) değişince otomatik çalışır
-#  2) workflow_dispatch — elle (GitHub UI / gh workflow run)
-# Render'lar GitHub çalıştırıcısında olur; bu makinede (2 çekirdek, GPU yok) render yok.
+# Render'lar GitHub çalıştırıcısında olur (bu makinede GPU yok, 2 çekirdek).
+# Tetikleme:
+#  1) push — toolkit/ci/request.json değişince otomatik
+#  2) workflow_dispatch — elle
+# Kalite: draft (onay öncesi, en düşük) | final (teslim)
 on:
   push:
     branches: ["arena/6060d30f-arenaplus", "main"]
@@ -20,7 +21,7 @@ on:
         required: false
         default: "remotion"
       quality:
-        description: "draft (onay öncesi, en düşük) | final (teslim)"
+        description: "draft | final"
         required: false
         default: "draft"
       target:
@@ -137,7 +138,7 @@ jobs:
           path: |
             ~/.npm
             ~/.cache/pip
-            ~/.cache/whisper-models
+            ~/.cache/huggingface
             ~/.cache/puppeteer
             .ci-tools/opus-motion-library/node_modules
           key: video-${{ runner.os }}-${{ hashFiles('remotion/package-lock.json', 'toolkit/ci/setup-runner.sh') }}
@@ -151,7 +152,26 @@ jobs:
           python-version: "3.11"
 
       - name: Ortamı hazırla
-        run: bash toolkit/ci/setup-runner.sh --whisper small --with-opus true
+        run: bash toolkit/ci/setup-runner.sh --whisper small --with-opus true 2>&1 | tee setup.log
+
+      - name: Ortam özeti
+        if: always()
+        run: |
+          {
+            echo "### Kurulum günlüğü"
+            echo '```'
+            tail -60 setup.log 2>/dev/null || echo "(günlük yok)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Kurulum günlüğünü sakla
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: setup-log-${{ github.run_id }}-${{ matrix.engine }}
+          path: setup.log
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Kaynak medyayı indir
         if: matrix.source_url != ''
@@ -175,6 +195,20 @@ jobs:
           if [ "$ENGINE" = "opus" ] && [ "$PROPS" != "{}" ]; then ARGS+=(--props "$PROPS"); fi
           bash toolkit/ci/render.sh "$ENGINE" "$QUALITY" "$TARGET" "${ARGS[@]}"
 
+      - name: Önizleme karesi (onay için)
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p renders/_preview
+          for f in renders/*.mp4 renders/*.webm renders/*.mov; do
+            [ -f "$f" ] || continue
+            b=$(basename "$f")
+            ffmpeg -v error -y -i "$f" -vf "select='not(mod(n\,max(1\,ceil(total_frames/8))))',scale=320:-2,tile=4x2" -frames:v 1 "renders/_preview/${b%.mp4}.jpg" 2>/dev/null || \
+            ffmpeg -v error -y -i "$f" -vf "fps=1/2,scale=320:-2,tile=4x2" -frames:v 1 "renders/_preview/${b%.mp4}.jpg" 2>/dev/null || true
+            ffprobe -v error -show_entries format=duration,size -of default=nw=1 "$f" > "renders/_preview/${b%.*}.txt" 2>/dev/null || true
+          done
+          ls -la renders/_preview/ || true
+
       - name: Özet
         if: always()
         run: |
@@ -187,7 +221,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.engine }}-${{ matrix.quality }}-${{ matrix.target }}-${{ github.run_id }}
+          name: video-${{ matrix.engine }}-${{ matrix.quality }}-${{ matrix.target }}-${{ github.run_id }}
           path: renders/
           if-no-files-found: ignore
           retention-days: 14
