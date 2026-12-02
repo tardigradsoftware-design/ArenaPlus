@@ -28,6 +28,8 @@ STAMP="renders/preview/${ENGINE}-${QUALITY}-${TARGET}"
 mkdir -p "$STAMP"
 cp -r "$OUT/_preview/." "$STAMP/" 2>/dev/null || true
 cp "$OUT"/*.json "$STAMP/" 2>/dev/null || true
+cp "$WS/render.log" "$STAMP/render.log" 2>/dev/null || true
+cp "$WS/setup.log" "$STAMP/setup.log" 2>/dev/null || true
 git add -f "$STAMP" >/dev/null 2>&1 || true
 if git diff --cached --quiet; then
   echo "değişiklik yok"

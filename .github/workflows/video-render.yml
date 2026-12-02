@@ -212,7 +212,8 @@ jobs:
           ARGS=()
           [ -n "$EXTRA" ] && ARGS+=($EXTRA)
           if [ "$ENGINE" = "opus" ] && [ "$PROPS" != "{}" ]; then ARGS+=(--props "$PROPS"); fi
-          bash toolkit/ci/render.sh "$ENGINE" "$QUALITY" "$TARGET" "${ARGS[@]}"
+          bash toolkit/ci/render.sh "$ENGINE" "$QUALITY" "$TARGET" "${ARGS[@]}" 2>&1 | tee render.log
+          exit "${PIPESTATUS[0]}"
 
       - name: Yayınla (önizleme branch'e, final release'e)
         if: always()
