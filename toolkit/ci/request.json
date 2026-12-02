@@ -1,0 +1,13 @@
+{
+  "jobs": [
+    {
+      "engine": "remotion",
+      "quality": "draft",
+      "target": "HelloWorld",
+      "props": {},
+      "extra": "",
+      "source_url": "",
+      "opus_format": "portrait"
+    }
+  ]
+}
