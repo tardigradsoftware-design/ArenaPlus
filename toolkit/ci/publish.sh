@@ -8,6 +8,9 @@ ENGINE="$1"; QUALITY="$2"; TARGET="$3"
 WS="${GITHUB_WORKSPACE:-$PWD}"
 OUT="$WS/renders"
 
+# gh CLI, Actions'ta GITHUB_TOKEN'ı okumaz; açıkça veriyoruz.
+export GH_TOKEN="${GITHUB_TOKEN:-${GH_TOKEN:-}}"
+export GITHUB_REPOSITORY="${GITHUB_REPOSITORY:-}"
 git config --global user.name "arena-ci" >/dev/null
 git config --global user.email "arena-ci@users.noreply.github.com" >/dev/null
 
@@ -57,8 +60,12 @@ if [ "$QUALITY" = "final" ]; then
   TAG="renders/$SLUG"
   MP4=$(ls "$OUT"/*.mp4 2>/dev/null | head -1 || true)
   if [ -n "$MP4" ]; then
-    gh release create "$TAG" "$MP4" --title "$ENGINE · $TARGET" --notes "Otomatik render: $ENGINE / $QUALITY / $TARGET" --clobber || \
-      gh release upload "$TAG" "$MP4" --clobber || echo "::warning::release yüklemesi başarısız"
-    echo "release: $TAG"
+    if gh release create "$TAG" "$MP4" --title "$ENGINE · $TARGET" --notes "Otomatik render: $ENGINE / $QUALITY / $TARGET" --clobber 2>&1; then
+      echo "release oluşturuldu: $TAG"
+    elif gh release upload "$TAG" "$MP4" --clobber 2>&1; then
+      echo "release güncellendi: $TAG"
+    else
+      echo "::warning::release yüklemesi başarısız (token yetkisi olabilir)"
+    fi
   fi
 fi

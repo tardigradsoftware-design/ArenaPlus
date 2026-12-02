@@ -224,6 +224,9 @@ jobs:
 
       - name: Yayınla (önizleme branch'e, final release'e)
         if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: bash toolkit/ci/publish.sh "${{ matrix.engine }}" "${{ matrix.quality }}" "${{ matrix.target }}"
 
       - name: Özet
