@@ -39,6 +39,9 @@ step "apt: ffmpeg, jq, yazı tipleri" bash -c 'sudo apt-get update -qq && sudo a
 step "node sürümü" node --version
 step "python sürümü" python3 --version
 
+step "npm: remotion projesi" bash -c 'cd "'"$WS"'/remotion" && npm ci --no-audit --no-fund'
+step "npm: hyperframes + ffmpeg-skill + playwright" bash -c 'npm i --no-audit --no-fund --prefix "'"$TOOLS"'/node" hyperframes@0.10.8 ffmpeg-skill@4.39.0 playwright@1.65.2 >/dev/null'
+
 CHROME_SHELL=""
 step "chrome-headless-shell (puppeteer cache)" bash -c '
   npx --yes @puppeteer/browsers install chrome-headless-shell@stable >/dev/null 2>&1 ||
@@ -47,11 +50,8 @@ step "chrome-headless-shell (puppeteer cache)" bash -c '
 CHROME_SHELL=$(find "$HOME/.cache/puppeteer/chrome-headless-shell" -name chrome-headless-shell -type f 2>/dev/null | head -1 || true)
 [ -n "$CHROME_SHELL" ] && echo "headless-shell: $CHROME_SHELL"
 
-step "remotion browser ensure" bash -c 'cd "'"$WS"'/remotion" && npx --yes remotion browser ensure'
-step "playwright chromium" bash -c 'cd "'"$WS"'" && npx --yes playwright install chromium >/dev/null 2>&1 || true'
-
-step "npm: remotion projesi" bash -c 'cd "'"$WS"'/remotion" && npm ci --no-audit --no-fund'
-step "npm: hyperframes + ffmpeg-skill + playwright" bash -c 'npm i --no-audit --no-fund --prefix "'"$TOOLS"'/node" hyperframes@0.10.8 ffmpeg-skill@4.39.0 playwright@1.65.2 >/dev/null'
+step "remotion browser ensure" bash -c 'cd "'"$WS"'/remotion" && ./node_modules/.bin/remotion browser ensure'
+step "playwright chromium" bash -c '"'"$TOOLS"'/node/node_modules/.bin/playwright install chromium >/dev/null 2>&1 || true'
 
 if [ "$WITH_OPUS" = true ]; then
   step "opus-motion-library klon" bash -c '

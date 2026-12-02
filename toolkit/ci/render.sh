@@ -35,7 +35,7 @@ case "$ENGINE" in
   remotion)
     cd "$WS/remotion"
     RENDER_OUT="$OUT_DIR/${TARGET}-${QUALITY}.mp4"
-    npx remotion render "$TARGET" "$RENDER_OUT" \
+    ./node_modules/.bin/remotion render "$TARGET" "$RENDER_OUT" \
       --scale="$R_SCALE" --crf="$R_CRF" --jpeg-quality="$R_JPEG" \
       --concurrency="$R_CONC" --log=info --overwrite "$@"
     ;;
