@@ -18,12 +18,12 @@ case "$QUALITY" in
   draft)
     R_SCALE=0.25; R_CRF=32; R_JPEG=40; R_CONC=4
     HF_QUALITY=draft; HF_FPS=15; HF_CRF=32; HF_WORKERS=2
-    OPUS_SIZE=540x960; OPUS_FPS=12; OPUS_CONC=4
+    OPUS_SIZE=540x960; OPUS_FPS=12; OPUS_CONC=$(nproc 2>/dev/null || echo 2)
     ;;
   final)
     R_SCALE=1; R_CRF=18; R_JPEG=95; R_CONC=4
     HF_QUALITY=delivery; HF_FPS=30; HF_CRF=18; HF_WORKERS=2
-    OPUS_SIZE=""; OPUS_FPS=30; OPUS_CONC=4
+    OPUS_SIZE=""; OPUS_FPS=30; OPUS_CONC=$(nproc 2>/dev/null || echo 2)
     ;;
   *) echo "quality: draft|final olmalı" >&2; exit 2;;
 esac

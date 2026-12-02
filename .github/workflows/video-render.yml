@@ -95,9 +95,14 @@ jobs:
               jobs = req.get('jobs') or []
               if not jobs and req.get('engine'):
                   jobs = [{k: req.get(k) for k in ('engine','quality','target','props','extra','source_url','opus_format')}]
+          # Push ile tetiklenen render'lar daima draft olur: teslim kalitesi
+          # yalnızca workflow_dispatch (elle onay) ile üretilebilir.
+          push_only = env.get('DISPATCH') != 'true'
           for j in jobs:
               j.setdefault('engine', 'remotion')
               j.setdefault('quality', 'draft')
+              if push_only:
+                  j['quality'] = 'draft'
               j.setdefault('target', '')
               j.setdefault('props', {})
               j.setdefault('extra', '')
@@ -140,6 +145,8 @@ jobs:
             ~/.cache/pip
             ~/.cache/huggingface
             ~/.cache/puppeteer
+            ~/.cache/whisper-models
+            remotion/node_modules
             .ci-tools/opus-motion-library/node_modules
           key: video-${{ runner.os }}-${{ hashFiles('remotion/package-lock.json', 'toolkit/ci/setup-runner.sh') }}
           restore-keys: video-${{ runner.os }}-
