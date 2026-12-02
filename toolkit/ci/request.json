@@ -2,18 +2,8 @@
   "jobs": [
     {
       "engine": "remotion",
-      "quality": "draft",
+      "quality": "final",
       "target": "HelloWorld",
-      "props": {},
-      "extra": "",
-      "source_url": "",
-      "opus_format": "portrait",
-      "heavy": false
-    },
-    {
-      "engine": "hyperframes",
-      "quality": "draft",
-      "target": "videos/hello",
       "props": {},
       "extra": "",
       "source_url": "",
